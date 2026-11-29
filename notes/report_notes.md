@@ -160,12 +160,59 @@ when the laptop suspended (01:02-02:27); its one strike and 2.73 s step come
 from the suspend. It was replayed in s4_repfix_rerun_vs_ab_baseline: same
 result (draw at 100 plies), no strikes, max step 1.55 s.
 
+### Full book (controlled)
+
+Question: would a book built from every collected position help the final
+agent (S4/E1/N + repetition, a8cae64)? All 4,550 distinct positions from the
+48 self-play games (plies 0-99) were searched for 10 s each by the final
+agent's own search and evaluation. A position is kept unless its move is
+illegal, loses at once or allows an immediate winning reply: 4,548 entries
+(2 rejected, both for an immediate winning reply). Unlike the 486-entry book,
+positions whose last two depths disagree are kept (1,356). Direct mode with
+symmetric lookup; every entry checked from all 8 orientations; test agent
+110,800 bytes, validator PASS, max step 1.55 s.
+
+Same opponent and 20 games as above, --strict:
+
+| Agent | W/D/L | Score | As P1 | As P2 | Mean plies | Draws at cap | Book hits |
+|---|---|---|---|---|---|---|---|
+| S4/E1/N + repetition (a8cae64) | 13/7/0 | 82.5% | 4/10 | 9/10 | 60.4 | 7 | - |
+| + full book, 4,548 entries | 12/8/0 | 80.0% | 4/10 | 8/10 | 58.7 | 8 | 35 of 589 turns |
+
+Paired by seed and seat: 1 better, 2 worse, 17 same (sign test p = 1.0).
+Book hits by ply: ply 0: 10/10, ply 1: 10/10, ply 2: 10/10, ply 3: 5/10,
+ply 4 onward: 0. More entries raised the hit rate in the first two moves but
+not the reach: as with the 486-entry book (18 of 887 turns), no game reached
+a collected position after ply 3.
+
+Where the book changed play (experiments/full_book/changes.txt): 7 games were
+identical; 4 diverged later through timing (3 at a move of the baseline, 1 at
+one of ours) with unchanged results; in 9 a book move was the first
+difference, all at plies 0-3. Of those 9 book moves, 2 are mirror images of
+the agent's own move (the same position under a symmetry that keeps the
+obstacle in place), 5 have exactly the same root score as the agent's own
+move both at the in-game depth (3) and at the depth the book's search reached
+(4 or 5), and 2 (seeds 428985 and 428991, student as P2, ply 3) are a depth-4
+preference over a depth-3 tie. Changed results: the two mirror-image games
+went one each way (draw to win, win to draw); of the two depth-4 preferences,
+one turned a win into a draw and the other stayed a draw.
+
+Conclusion: the limit is reach, not move quality. Games leave the collected
+positions after each side's second move, and up to then the 1.55 s search
+plays a move that the book's deeper search scores the same in 7 of 9 cases.
+That the two mirror-image openings changed results shows that single game
+results also depend on orientation-dependent tie-breaking. The final agent
+keeps no book (mode N, as selected in step 6). Files: experiments/full_book/
+(README.md).
+
 ## 4. Limitations (Strengths and limitations)
 
 - **Coverage.** Book positions come only from our own self-play, one game
   per start configuration. Opponents that deviate early leave the book after
-  one or two moves, so most hits are expected in the opening. Predicted,
-  not yet measured; the hit rate per ply will settle it.
+  one or two moves, so most hits are expected in the opening. Measured:
+  the 486-entry book was used on 18 of 887 turns, the book of all 4,548
+  collected positions on 35 of 589; neither was used after ply 3 (see
+  "Full book (controlled)").
 - **Quality.** Entries are screened (completed depth ≥ 3, same move at the
   last two depths, no immediate loss or immediate winning reply), which is a
   quality filter, not a proof of optimal play.
