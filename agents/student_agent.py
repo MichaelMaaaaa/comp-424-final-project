@@ -647,13 +647,28 @@ def search_key(state, config):
             best, chosen = (key, transform)
     return (best, chosen)
 
+def repetition_key(state, config):
+    """Position identity for repetition: no ply, and canonical under the TT's symmetry."""
+    board = state.board
+    if config.symmetry:
+        for _, permutation in obstacle_stabilizers(state.obstacle):
+            candidate = tuple((state.board[index] for index in permutation))
+            if candidate < board:
+                board = candidate
+    return (board, state.reserves, state.player)
+
 @dataclass
 class SearchStats:
     """Count recursive calls across rounds, including interrupted work."""
     nodes: int = 0
 
-def alpha_beta(state, depth, alpha=-float('inf'), beta=float('inf'), deadline=None, preferred_move=None, stats=None, tt=None, *, config=SearchConfig(), calls=None, prepared=None, root_scores=None, on_preferred_child=None):
-    """Return (value, best_move, nodes). A supplied root_scores list requests exact ties."""
+def alpha_beta(state, depth, alpha=-float('inf'), beta=float('inf'), deadline=None, preferred_move=None, stats=None, tt=None, *, config=SearchConfig(), calls=None, prepared=None, root_scores=None, on_preferred_child=None, history=None):
+    """Return (value, best_move, nodes). A supplied root_scores list requests exact ties.
+
+    history holds repetition keys of positions already played in this game. The rules have
+    no repetition draw, but repeating lets the game run to the ply cap, so a child that
+    returns to one of them is scored as a draw (0).
+    """
     if depth < 0:
         raise ValueError('depth must be nonnegative')
     if alpha >= beta:
@@ -680,7 +695,7 @@ def alpha_beta(state, depth, alpha=-float('inf'), beta=float('inf'), deadline=No
             return (prepared[1], None, 1)
         return (calls.evaluate(state, state.player), None, 1)
     if not state.allow_moves and must_pass(state, deadline):
-        value, _, nodes = alpha_beta(apply_pass(state), depth - 1, -beta, -alpha, deadline, stats=stats, tt=tt, config=config, calls=calls)
+        value, _, nodes = alpha_beta(apply_pass(state), depth - 1, -beta, -alpha, deadline, stats=stats, tt=tt, config=config, calls=calls, history=history)
         return (-value, None, nodes + 1)
     if not config.tt:
         tt = None
@@ -729,7 +744,10 @@ def alpha_beta(state, depth, alpha=-float('inf'), beta=float('inf'), deadline=No
         if on_preferred_child is not None and config.ordering and (index == 0) and (move == preferred_move):
             on_preferred_child()
         lo, hi = (-beta, -alpha) if prune else (-float('inf'), float('inf'))
-        child_value, _, child_nodes = alpha_beta(child, depth - 1, lo, hi, deadline, stats=stats, tt=tt, config=config, calls=calls, prepared=reuse[move] if reuse is not None else None)
+        if history and repetition_key(child, config) in history:
+            child_value, child_nodes = (0, 1)
+        else:
+            child_value, _, child_nodes = alpha_beta(child, depth - 1, lo, hi, deadline, stats=stats, tt=tt, config=config, calls=calls, prepared=reuse[move] if reuse is not None else None, history=history)
         value = -child_value
         nodes += child_nodes
         if root_scores is not None:
@@ -785,7 +803,7 @@ def validate_max_depth(max_depth):
     if max_depth is not None and (isinstance(max_depth, bool) or not isinstance(max_depth, int) or max_depth < 0):
         raise ValueError('max_depth must be None or a nonnegative integer')
 
-def search(state, deadline, *, max_depth=None, preferred_move=None, collect_ties=False, config=SearchConfig(), calls=None, tt=None):
+def search(state, deadline, *, max_depth=None, preferred_move=None, collect_ties=False, config=SearchConfig(), calls=None, tt=None, history=None):
     """Commit only complete root iterations, using one TT for this online step."""
     validate_max_depth(max_depth)
     started = time.perf_counter()
@@ -812,7 +830,7 @@ def search(state, deadline, *, max_depth=None, preferred_move=None, collect_ties
             break
         root_scores = [] if collect_ties or not config.alpha_beta else None
         try:
-            value, move, _ = alpha_beta(state, depth, -float('inf'), float('inf'), deadline=deadline, preferred_move=preferred_move, stats=stats, tt=tt, config=config, calls=calls, root_scores=root_scores, on_preferred_child=mark_preferred_used if depth == 1 and preferred_move is not None else None)
+            value, move, _ = alpha_beta(state, depth, -float('inf'), float('inf'), deadline=deadline, preferred_move=preferred_move, stats=stats, tt=tt, config=config, calls=calls, root_scores=root_scores, on_preferred_child=mark_preferred_used if depth == 1 and preferred_move is not None else None, history=history)
         except StateTimeout:
             result.stop_reason = 'deadline_during_iteration'
             result.interrupted_depth = depth
@@ -951,12 +969,12 @@ class SearchEngine:
         result.statistics = self.statistics()
         return result
 
-    def search(self, state, deadline, max_depth=None, preferred=None, collect_ties=False, tie_rng=None):
+    def search(self, state, deadline, max_depth=None, preferred=None, collect_ties=False, tie_rng=None, history=None):
         started = time.perf_counter()
         self.tt = TranspositionTable(self.config.tt_capacity)
         self.counters = SearchCounters()
         calls = SearchFunctions(self.evaluator, self.utility, self.counters if self.diagnostics else None)
-        result = search(state, deadline, max_depth=max_depth, preferred_move=preferred, collect_ties=collect_ties, config=self.config, calls=calls, tt=self.tt if self.config.tt else None)
+        result = search(state, deadline, max_depth=max_depth, preferred_move=preferred, collect_ties=collect_ties, config=self.config, calls=calls, tt=self.tt if self.config.tt else None, history=history)
         move = result.move
         if tie_rng is not None and result.optimal_moves:
             move = tie_rng.choice(result.optimal_moves)
@@ -978,6 +996,7 @@ class ExperimentAgent(Agent):
         self.budget = budget
         self.call_count = 0
         self.last_info = None
+        self.history = set()
         factory = default_evaluator if evaluation_factory is None else evaluation_factory
         self.engine = SearchEngine(SearchConfig(**self.variant.get('search', {})), evaluator=factory(self.variant.get('evaluation')), diagnostics=False)
         book_config = self.variant.get('book', {'mode': 'N'})
@@ -993,6 +1012,9 @@ class ExperimentAgent(Agent):
         if self.variant.get('telemetry', True):
             print('EXP_STEP ' + json.dumps(info, separators=(',', ':')), flush=True)
 
+    def _remember(self, state, move):
+        self.history.add(repetition_key(apply_move(state, move), self.engine.config))
+
     def step(self, board, reserves, player, opponent):
         started = time.perf_counter()
         deadline = started + max(0.0, self.budget - min(0.05, self.budget / 10))
@@ -1001,12 +1023,15 @@ class ExperimentAgent(Agent):
         moves = get_valid_moves(board, reserves, player)
         fallback = moves[0]
         info = {'variant_id': self.name, 'ply': ply, 'completed_depth': None, 'stop_reason': 'single_move', 'interrupted_depth': None, 'status': 'single_move', 'book_queried': False, 'book_matched': False, 'book_action': 'none'}
+        state = GameState.from_observation(board, reserves, player, ply)
+        self.history.add(repetition_key(state, self.engine.config))
         if len(moves) == 1:
+            self._remember(state, fallback)
             self._report(info, started)
             return fallback
-        state = GameState.from_observation(board, reserves, player, ply)
         if time.perf_counter() >= deadline:
             info.update(status='fallback', stop_reason='deadline_before_search', completed_depth=0, value=None, search_elapsed_s=0.0, iterations=[], solved_remaining=False)
+            self._remember(state, fallback)
             self._report(info, started)
             return fallback
         preferred = None
@@ -1020,17 +1045,20 @@ class ExperimentAgent(Agent):
             direct = decision.get('direct_move')
             if direct is not None and is_legal_move(state, direct) and (time.perf_counter() < deadline):
                 info.update(status='book', stop_reason='book_direct', book_action='direct')
+                self._remember(state, direct)
                 self._report(info, started)
                 return direct
             hint = decision.get('preferred_move')
             if hint is not None and is_legal_move(state, hint):
                 preferred = hint
-        result = self.engine.search(state, deadline, self.variant.get('max_depth'), preferred)
+        result = self.engine.search(state, deadline, self.variant.get('max_depth'), preferred, history=self.history)
         if result.preferred_used:
             info['book_action'] = 'hint'
         info.update(status=result.status, completed_depth=result.completed_depth, stop_reason=result.stop_reason, interrupted_depth=result.interrupted_depth, value=result.value, search_elapsed_s=result.elapsed, iterations=[{'depth': r['depth'], 'value': r['value'], 'elapsed': r['elapsed']} for r in result.iterations], solved_remaining=result.solved_remaining)
+        move = result.move if result.move in moves else fallback
+        self._remember(state, move)
         self._report(info, started)
-        return result.move if result.move in moves else fallback
+        return move
 EXPERIMENT_VARIANT = {'book': {'mode': 'N'}, 'book_hash': None, 'config_hash': '7706a3a9036bbce445da349c967113b7a31fc48a5893fa97df350544a73a7b66', 'evaluation': {'evaluation_id': 'E1'}, 'parent_variant': 'S2_E1_N', 'search': {'alpha_beta': True, 'key_mode': 'tuple', 'ordering': True, 'preferred_first': True, 'reuse_results': True, 'symmetry': True, 'tt': True, 'tt_capacity': 50000}, 'step_budget': 1.6, 'telemetry': True, 'variant_id': 'S4_E1_N'}
 
 @register_agent('student_agent')

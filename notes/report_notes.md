@@ -127,6 +127,39 @@ and does not change results against this opponent; it does not address the
 draws. Book build: 600 positions (plies 0-14) analysed at 10 s, 486
 accepted, 114 rejected (all "unstable_move"); submission 31.9 KB.
 
+
+### Repetition fix (controlled)
+
+Change: the agent keeps every position of the current game (board,
+reserves, side to move; with symmetric TT keys, the same obstacle-preserving
+canonical form) and the search scores a child that returns to one of them as
+a draw (0). The rules have no repetition draw; the change only stops the side
+that is ahead from shuffling pieces until the 100-ply cap. 50 changed lines
+in agents/student_agent.py (S4/E1/N, selected in step 6).
+
+Same opponent and 10 seeds as above (428984-428993, both seats), --strict:
+
+| Agent | W/D/L | Score | As P1 | As P2 | Mean plies | Draws at cap |
+|---|---|---|---|---|---|---|
+| S4/E1/N (3f05e02) | 8/12/0 | 70.0% | 5/10 | 3/10 | 70.2 | 12 |
+| S4/E1/N + repetition | 13/7/0 | 82.5% | 4/10 | 9/10 | 60.4 | 7 |
+| 486-book agent (8bd710c) | 3/17/0 | 57.5% | 1/10 | 2/10 | 88.7 | 17 |
+| 486-book agent + repetition | 13/7/0 | 82.5% | 7/10 | 6/10 | 56.5 | 7 |
+
+Paired by seed and seat: S4 6 better, 1 worse, 13 same (sign test p =
+0.125); 486-book agent 11 better, 1 worse, 8 same (p = 0.006). With the fix,
+S4 scored 10/0/0 against random_agent and greedy_agent (seeds 317747 and
+549548, as in the earlier runs); the 486-book version drew one greedy game,
+which had no repeated positions. At the first repeated position of each old
+drawn game (17 positions), S4 without the fix also repeated in 17, with the
+fix in 5.
+
+Logs: experiments/s4_vs_ab_baseline, s4_repfix_*, book486_repfix_*. In
+s4_repfix_vs_ab_baseline, game 9 (seed 428988, student as P1) was in progress
+when the laptop suspended (01:02-02:27); its one strike and 2.73 s step come
+from the suspend. It was replayed in s4_repfix_rerun_vs_ab_baseline: same
+result (draw at 100 plies), no strikes, max step 1.55 s.
+
 ## 4. Limitations (Strengths and limitations)
 
 - **Coverage.** Book positions come only from our own self-play, one game
