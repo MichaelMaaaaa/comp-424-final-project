@@ -75,7 +75,9 @@ table. Evaluation counts open lines: a line containing top pieces of only one
 player scores 1/10/100/1000 for 1/2/3/4 pieces; plus a small size term
 (1/2/4). Using the framework's NumPy helpers it reaches depth 2 in about
 0.65 s at the opening; depth 3 takes about 18 s, so it effectively plays at
-depth 2. Sanity check: it beat greedy_agent 6/0/0 (3/3 per seat).
+depth 2. Sanity check: it beat greedy_agent 6/0/0 (3/3 per seat). The course
+published its own baselines later (2026-11-28); results against them are in
+"Course baselines" (section 3).
 
 ## 3. Results so far (measured)
 
@@ -205,6 +207,93 @@ results also depend on orientation-dependent tie-breaking. The final agent
 keeps no book (mode N, as selected in step 6). Files: experiments/full_book/
 (README.md).
 
+### Course baselines (released 2026-11-28)
+
+The course published the grading baselines on 2026-11-28 (course repository,
+commit d2bfba5):
+
+- **alpha-beta** (agents/alphabeta_agent.py): fixed depth 2; scores open lines
+  1/5/25 for 1/2/3 pieces; breaks ties at random with a fresh seed each game.
+- **MCTS** (agents/mcts_agent.py): UCT with 500 random rollouts per move;
+  always plays an immediate win.
+
+Neither depends on the computer's speed. Ed #170 defines the levels:
+
+- **60%:** a score of at least 50% (draw = half) over 10 pairs against
+  alpha-beta, or a tournament rating above it.
+- **Above 60%:** the tournament rating (30 rounds, Glicko-2, baselines
+  included) relative to the top three teams.
+
+Final agent (a8cae64), `--strict`, this laptop. The validator (course version,
+5 MB limit) passes. No strikes or forfeits in any game:
+
+| Opponent | Games | W/D/L | Score | Mean plies | Our slowest step |
+|---|---|---|---|---|---|
+| random_agent (grading command) | 100 | 100/0/0 | 100% | 12.0 | 1.55 s |
+| greedy_agent | 100 | 100/0/0 | 100% | 26.8 | 1.55 s |
+| MCTS, 48 configurations x 2 seats | 96 | 89/7/0 | 96.4% | 45.6 | 1.55 s |
+| alpha-beta, 48 configurations x 2 seats | 96 | 46/49/1 | 73.4% | 75.3 | 1.56 s |
+
+The 48 configurations are all 16 obstacle squares x 3 removed sizes, one pair
+each with seats swapped. Against alpha-beta:
+
+- **By group:** as P1 23/25/0, as P2 23/24/1. Obstacle in a corner 11/13/0,
+  on an edge 27/20/1, in the center 8/16/0. Removed S 10/22/0, M 14/18/0,
+  L 22/9/1.
+- **Pairs:** WW 11, WD 11, DW 12, DD 13, WL 1. Every pair scores at least
+  50%, so any 10 of them pass the 60% check.
+
+**Draws against alpha-beta.** All 49 reached the 100-ply cap. In 42 no
+position occurred twice, so these are not the back-and-forth draws the
+repetition fix removed. Both reserves were empty by ply 24 (median), and in
+the remaining plies of board moves neither side completed a line.
+
+**The one loss** (obstacle (0,1), removed L, ours as P2) came from a double
+threat:
+
+1. At ply 55 our search reached depth 3. Its move took a large piece off
+   (2,3), uncovering a baseline piece.
+2. At ply 56 the baseline moved a large piece to (3,3). It was then one square
+   short of two lines, column 3 and the main diagonal.
+3. Only one could be blocked. At ply 57 our search reached depth 6 and found
+   the loss.
+
+**E2: evaluation with line-building and threat terms** (not adopted). E1 counts
+the lines through each top piece's square and the piece size, but not pieces
+already lined up. E2 adds three terms, zero-sum and unchanged under the
+obstacle-preserving symmetries:
+
+- +300 / +3000 for an open line with 2 / 3 own top pieces
+- +30000 when the side to move can complete an open three next move
+- -20000 when the opponent has two open threes
+
+The same 96-game tests:
+
+| Opponent | E1 (final) | E2 | Paired: better / worse / same | Sign test |
+|---|---|---|---|---|
+| alpha-beta | 46/49/1, 73.4% | 50/46/0, 76.0% | 26 / 21 / 49 | p = 0.56 |
+| MCTS | 89/7/0, 96.4% | 87/9/0, 95.3% | 6 / 8 / 82 | p = 0.79 |
+
+Both baselines play at random, so about half of single results change between
+runs. E2 did win faster against MCTS: in the 81 games both versions won, it
+took 31.3 plies on average instead of 41.4 (faster in 51, slower in 23,
+p = 0.0015). Against alpha-beta it made no difference (47.2 vs 46.1 plies).
+
+E2 also passed the validator and won 100/100 against random. It fails the
+decision rule fixed before the run (against alpha-beta, better than worse with
+p < 0.05), so the final agent keeps E1. Measured: recognising threats at the
+leaves did not turn draws into wins. Our reading, not tested: the draws are
+positions where neither side can set up a line within the search horizon, so
+the limit is search depth and planning rather than a missing evaluation term.
+
+**Double thinking time** (partial, approximating the tournament computer,
+which is about twice as fast per core). We gave the final agent 3.2 s per move
+on 16 of the 48 configurations. Results went from 13/18/1 to 16/16/0 (better
+10, worse 7, p = 0.63): no measurable change.
+
+Files: experiments/official_ab/ (alpha-beta, E2, double time) and
+experiments/official_b/ (validator, random, greedy, MCTS), each with a README.
+
 ## 4. Limitations (Strengths and limitations)
 
 - **Coverage.** Book positions come only from our own self-play, one game
@@ -218,6 +307,13 @@ keeps no book (mode N, as selected in step 6). Files: experiments/full_book/
   quality filter, not a proof of optimal play.
 - **Staleness.** The book reflects the evaluation and rules at build time;
   any change to evaluation weights requires rebuilding it.
-- **Baseline uncertainty.** Our stand-in baseline may be weaker or stronger
-  than the course's; results against it are an estimate of the 60% level,
-  not a guarantee.
+- **Baseline uncertainty.** Before the course baselines were released, the
+  60% level was estimated against our stand-in (82.5% over 20 games). The
+  course's alpha-beta was then measured directly: 73.4% over all 96 start
+  configurations and seats (see "Course baselines"). These are different
+  opponents and game sets, so the two numbers are not comparable. Above 60%,
+  the mark depends on the tournament rating against other teams, which we
+  cannot measure.
+- **Draws.** Half of the games against the course's alpha-beta are draws at
+  the 100-ply cap. Neither the repetition fix nor E2's threat terms convert
+  them.

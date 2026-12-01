@@ -1,0 +1,6 @@
+02:30 E2 against alpha-beta
+03:16 exit 0; E2 against MCTS
+03:41 exit 0; E2 validator
+03:42 exit 0; E2 random grading command
+03:58 exit 0
+ALL DONE

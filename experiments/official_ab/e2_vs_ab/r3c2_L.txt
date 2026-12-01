@@ -1,0 +1,6 @@
+Rules: allow_moves=True  win_length=4  max_plies=100
+Pairs: 1 (2 games)   configs: seeds 318255..318255
+experiments/official_ab/e2/student_agent.py : W   1  D   1  L   0  ->  75.0 %   as P1: 1/1   as P2: 0/1
+agents/alphabeta_agent.py                   : W   0  D   1  L   1  ->  25.0 %   as P1: 0/1   as P2: 0/1
+step time  experiments/official_ab/e2/student_agent.py: max 1.55 s  mean 1.49 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0
+step time  agents/alphabeta_agent.py                  : max 0.01 s  mean 0.00 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0

@@ -1,0 +1,26 @@
+all              96 games  W  89 D   7 L   0  score  96.4%  mean plies  45.6
+as P1            48 games  W  45 D   3 L   0  score  96.9%  mean plies  45.4
+as P2            48 games  W  44 D   4 L   0  score  95.8%  mean plies  45.8
+obstacle corner   24 games  W  21 D   3 L   0  score  93.8%  mean plies  50.5
+obstacle edge    48 games  W  45 D   3 L   0  score  96.9%  mean plies  42.5
+obstacle center   24 games  W  23 D   1 L   0  score  97.9%  mean plies  46.9
+removed S        32 games  W  28 D   4 L   0  score  93.8%  mean plies  50.2
+removed M        32 games  W  31 D   1 L   0  score  98.4%  mean plies  37.9
+removed L        32 games  W  30 D   2 L   0  score  96.9%  mean plies  48.6
+win rate 92.7% (95% Wilson interval 85.7-96.4%)
+how games ended: {'D by ply_cap': 7, 'W by line': 87, 'W by revealed': 2}
+our step time: max 1.55 s, mean 1.54 s; strikes 0; forfeits 0
+pair results (P1,P2): {'WW': 41, 'DW': 3, 'WD': 4}
+match of  1 pairs: P(score >= 50%) = 1.0000
+match of  3 pairs: P(score >= 50%) = 1.0000
+match of  5 pairs: P(score >= 50%) = 1.0000
+match of 10 pairs: P(score >= 50%) = 1.0000  <- the course's alpha-beta check
+match of 25 pairs: P(score >= 50%) = 1.0000
+games not won:
+  D as P1  obstacle (1, 0) removed L  100 plies (ply_cap)  [r1c0_L]
+  D as P1  obstacle (1, 3) removed L  100 plies (ply_cap)  [r1c3_L]
+  D as P2  obstacle (2, 1) removed S  100 plies (ply_cap)  [r2c1_S]
+  D as P2  obstacle (3, 0) removed S  100 plies (ply_cap)  [r3c0_S]
+  D as P2  obstacle (3, 2) removed S  100 plies (ply_cap)  [r3c2_S]
+  D as P2  obstacle (3, 3) removed M  100 plies (ply_cap)  [r3c3_M]
+  D as P1  obstacle (3, 3) removed S  100 plies (ply_cap)  [r3c3_S]
