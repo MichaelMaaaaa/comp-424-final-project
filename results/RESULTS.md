@@ -1,5 +1,7 @@
 # Experimental results — Steps 0–6
 
+> Historical results: all selections, artifact hashes, held-out labels, and pending-test statements below describe the original Steps 0–6 study. The current agent includes later repetition handling and the [selected LUT implementation](lut_study/RESULTS.md). The original numerical results are preserved.
+
 **Selected configuration: S4/E1/N.** No position book is used. The development study contains 672 distinct strict comparison games and 72 separate book-collection games. Reused panels are not new games. Scores are (W + 0.5D)/games. D0 and D1 each contain 12 configurations played in both seats; the 24 held-out T configurations remain unused. All formal comparisons use the local 1.5-second AB opponent, not the official hidden grader.
 
 ## Step 0 — Baseline and positions
@@ -121,7 +123,7 @@ D/H matched 40/48 games; all 54 hits occurred before ply 10 (54/240 early querie
 
 **Select N: no book.** [Paired contrasts](mode_paired.csv), [efficiency](mode_telemetry.csv), [phase coverage](mode_phases.csv).
 
-## Selected agent
+## Historical Step 6 agent
 
 | Setting | Value |
 |---|---|
@@ -134,6 +136,6 @@ D/H matched 40/48 games; all 54 hits occurred before ply 10 (54/240 early querie
 | Telemetry | Enabled (unchanged from measured agent) |
 | Book | Disabled; zero loaded entries |
 
-Agent: [`agents/student_agent.py`](../agents/student_agent.py), 47,928 bytes. SHA-256: `961d37ff3138db937c68aa4e6d9bbd543377e3802e6cb42c75bbbbbf70b2f84f`.
+Historical Step 6 artifact: 47,928 bytes. SHA-256: `961d37ff3138db937c68aa4e6d9bbd543377e3802e6cb42c75bbbbbf70b2f84f`. This identifies the archived Step 6 source, not the current `agents/student_agent.py`. See [current agent provenance and LUT results](lut_study/RESULTS.md).
 
-Paired confidence intervals use the original bootstrap (2,000 resamples, seed 20261125), treating both seats of an opening as one observation. These are development results and do not establish the globally optimal configuration. The full verified source archive contains all original records and reducers; the lightweight repository retains aggregate results only. Step 7 held-out evaluation is pending.
+Paired confidence intervals use the original bootstrap (2,000 resamples, seed 20261125), treating both seats of an opening as one observation. These are development results and do not establish the globally optimal configuration. The full verified source archive contains all original records and reducers; the lightweight repository retains aggregate results only. At the close of this historical study, Step 7 held-out evaluation was pending.
