@@ -1,0 +1,10 @@
+{
+  "highest_safety_eligible": "B200",
+  "qualifying_challengers": [],
+  "reasons": [
+    "Insufficient evidence to promote a challenger under the prespecified rule."
+  ],
+  "request_id": "3d6d582944fa3834d729368b664e29407a04ec8e9ac325719c0d9fd77c805dbf",
+  "selected_variant": "B160",
+  "status": "retain_anchor"
+}

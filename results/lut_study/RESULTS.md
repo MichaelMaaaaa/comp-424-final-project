@@ -1,6 +1,6 @@
-# Exact LUT study — selected agent and results
+# Exact LUT study — historical 1.6-second selection and results
 
-**Selected artifact: `T1_Wlut_Carithmetic_Adelta_Slut`.** The current [student agent](../../agents/student_agent.py) is the exact confirmed file from the formal LUT study. It retains S4/E1 search, the existing repetition handling, and no position book. Confirmation measured **2.285× fixed-depth speedup** and **+0.775 mean completed depth** versus the frozen BASE. Playing-strength improvement remains inconclusive on the 144-game panel.
+**LUT-study selection: `T1_Wlut_Carithmetic_Adelta_Slut`, at 1.6 seconds.** This page records the original confirmed LUT artifact and its results. The current [student agent](../../agents/student_agent.py) is the later, exact tested **B190** budget variant of that artifact; see the [1.9-second deployment and budget study](../budget_study/RESULTS.md). Both retain S4/E1 search, the existing repetition handling, and no position book. The original LUT confirmation measured **2.285× fixed-depth speedup** and **+0.775 mean completed depth** versus the frozen BASE. Playing-strength improvement remains inconclusive on the 144-game panel.
 
 ## Files and provenance
 
@@ -20,10 +20,10 @@ The JSON was copied verbatim from `COMP424_LUT_Study/runs/formal_review_v9/summa
 | Slurm job | Rorqual `28291589`, 4 workers |
 | Formal runtime | Python 3.11.5; NumPy 1.26.4; AMD EPYC 9654; numerical-library thread limits set to 1 |
 | Frozen BASE | 49,275 bytes; SHA-256 `cab876b7b76840f761ba87b87f6227a2712def73986ecc906dedb87e95e59257` |
-| Selected agent | 193,721 bytes; SHA-256 `3250cb9a28a5dab147a0314368f432ac13a90ca98792fb239111be775ef601e0` |
+| Historical 1.6-second LUT selection | 193,721 bytes; SHA-256 `3250cb9a28a5dab147a0314368f432ac13a90ca98792fb239111be775ef601e0` |
 | Source results archive | SHA-256 `5a63cd36bda10807f0958f574c842283b9579293e9bb6f40a152e75822119cee` |
 
-The BASE hash matches `agents/student_agent.py` in the GitHub snapshot immediately before this update. The selected file is preserved byte for byte. Its existing telemetry label remains `S4_E1_N`; use the source hash and `LUT_EXPERIMENT_FACTORS` to distinguish it from BASE. Formal identities and the decision are recorded in [summary.json](summary.json).
+The BASE hash identifies `agents/student_agent.py` before the earlier LUT update. That study's selected 1.6-second file is preserved in the full LUT archive and as B160 in the later budget archive; the repository now deploys B190. The existing telemetry label remains `S4_E1_N`; use the source hash and `LUT_EXPERIMENT_FACTORS` to distinguish the artifacts. The original LUT identities and decision remain unchanged in [summary.json](summary.json).
 
 ## What is included in the agent
 

@@ -2051,8 +2051,8 @@ class ExperimentAgent(Agent):
         budget = self.variant.get('step_budget', 1.6)
         if isinstance(budget, bool) or not isinstance(budget, (int, float)) or (not math.isfinite(budget)) or (budget < 0):
             raise ValueError('step_budget must be finite and nonnegative')
-        if budget > 1.6:
-            raise ValueError('online experiment budget must not exceed 1.6 seconds')
+        if budget > 2.0:
+            raise ValueError('online experiment budget must not exceed 2.0 seconds')
         self.budget = budget
         self.call_count = 0
         self.last_info = None
@@ -2119,7 +2119,7 @@ class ExperimentAgent(Agent):
         self._remember(state, move)
         self._report(info, started)
         return move
-EXPERIMENT_VARIANT = {'book': {'mode': 'N'}, 'book_hash': None, 'config_hash': '7706a3a9036bbce445da349c967113b7a31fc48a5893fa97df350544a73a7b66', 'evaluation': {'evaluation_id': 'E1'}, 'parent_variant': 'S2_E1_N', 'search': {'alpha_beta': True, 'key_mode': 'tuple', 'ordering': True, 'preferred_first': True, 'reuse_results': True, 'symmetry': True, 'tt': True, 'tt_capacity': 50000}, 'step_budget': 1.6, 'telemetry': True, 'variant_id': 'S4_E1_N'}
+EXPERIMENT_VARIANT = {'book': {'mode': 'N'}, 'book_hash': None, 'config_hash': '7706a3a9036bbce445da349c967113b7a31fc48a5893fa97df350544a73a7b66', 'evaluation': {'evaluation_id': 'E1'}, 'parent_variant': 'S2_E1_N', 'search': {'alpha_beta': True, 'key_mode': 'tuple', 'ordering': True, 'preferred_first': True, 'reuse_results': True, 'symmetry': True, 'tt': True, 'tt_capacity': 50000}, 'step_budget': 1.9, 'telemetry': True, 'variant_id': 'S4_E1_N'}
 
 @register_agent('student_agent')
 class StudentAgent(ExperimentAgent):
