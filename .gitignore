@@ -58,3 +58,5 @@ __pycache__/
 /experiments/preparation_smoke/
 /experiments/representative_preflight/
 /experiments/f_run/
+
+!/results/
