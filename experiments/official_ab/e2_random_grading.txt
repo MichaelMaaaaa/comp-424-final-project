@@ -1,6 +1,0 @@
-Rules: allow_moves=True  win_length=4  max_plies=100
-Pairs: 50 (100 games)   configs: seeds 126782..126831
-random_agent                                : W   0  D   0  L 100  ->   0.0 %   as P1: 0/50   as P2: 0/50
-experiments/official_ab/e2/student_agent.py : W 100  D   0  L   0  -> 100.0 %   as P1: 50/50   as P2: 50/50
-step time  random_agent                               : max 0.00 s  mean 0.00 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0
-step time  experiments/official_ab/e2/student_agent.py: max 1.55 s  mean 1.55 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0

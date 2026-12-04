@@ -1,1 +1,0 @@
-status: selected K: 12 source: B0 k*: 3
