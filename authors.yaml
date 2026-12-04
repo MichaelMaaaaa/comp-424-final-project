@@ -1,7 +1,11 @@
+- name: Kejun Fang
+  mcgill_id: 261160163
+  email: "kejun.fang@mail.mcgill.ca"
+
 - name: "Your full name as it appears on your transcript"
   mcgill_id: "Your McGill ID"
   email: "email@mail.mcgill.ca"
 
-- name: "Your full name as it appears on your transcript"
+  - name: "Your full name as it appears on your transcript"
   mcgill_id: "Your McGill ID"
   email: "email@mail.mcgill.ca"
