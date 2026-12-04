@@ -1,0 +1,6 @@
+Rules: allow_moves=True  win_length=4  max_plies=100
+Pairs: 10 (20 games)   configs: seeds 428984..428993
+experiments/full_book/agent/student_agent.py : W  12  D   8  L   0  ->  80.0 %   as P1: 4/10   as P2: 8/10
+baselines/ab_baseline_agent.py               : W   0  D   8  L  12  ->  20.0 %   as P1: 0/10   as P2: 0/10
+step time  experiments/full_book/agent/student_agent.py: max 1.55 s  mean 1.43 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0
+step time  baselines/ab_baseline_agent.py              : max 1.50 s  mean 1.41 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0

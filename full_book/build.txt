@@ -1,0 +1,4 @@
+analysed 4550; screening {'kept': 4548, 'opponent_immediate_win': 2}
+book entries 4548 (of which unstable at the last two depths: 1356); version 58271cb56658
+entries by ply band: {'0-9': 363, '10-19': 480, '20-29': 474, '30-39': 470, '40-49': 461, '50-59': 460, '60-69': 460, '70-79': 460, '80-89': 460, '90-99': 460}
+built experiments/full_book/agent/student_agent.py: 110800 bytes; all entries verified in 8 orientations

@@ -1,0 +1,6 @@
+Rules: allow_moves=True  win_length=4  max_plies=100
+Pairs: 5 (10 games)   configs: seeds 549548..549552
+agents/student_agent.py@8bd710c+repetition : W   9  D   1  L   0  ->  95.0 %   as P1: 4/5   as P2: 5/5
+greedy_agent                                                                                                                                : W   0  D   1  L   9  ->   5.0 %   as P1: 0/5   as P2: 0/5
+step time  agents/student_agent.py@8bd710c+repetition: max 1.60 s  mean 1.54 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0
+step time  greedy_agent                                                                                                                               : max 0.46 s  mean 0.18 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0

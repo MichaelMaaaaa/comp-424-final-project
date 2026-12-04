@@ -2,7 +2,7 @@
 
 第 0–8 步的串行 smoke、N/D/H 代表性预检、断点恢复及正式运行命令见 [RUN_EXPERIMENTS.md](../RUN_EXPERIMENTS.md)。Smoke 入口为 `python -m search_experiments.smoke_pipeline`，预检入口为 `python -m search_experiments.acceptance`。两者分别保存 `pipeline_summary.json` 和 `acceptance_summary.json`，仅使用开发集开局。
 
-对应 `COMP424_Experiment_Plan_Module_Assignments.pdf` 第 11–12 页的 A 分工：实现完整实验入口、共用工具、配置与小样本自测。正式第 0–8 步由 F 合并三人的模块后统一运行。本目录附带的小样本输出仅验证实现与接线，不能用于确定正式 S* 或报告棋力提升。
+对应 `COMP424_Experiment_Plan_Module_Assignments.pdf` 第 11–12 页的 A 分工：实现完整实验入口、共用工具、配置与小样本自测。正式第 0–8 步由 F 合并三人的模块后统一运行。历史小样本输出仅验证实现与接线，不能用于确定正式 S* 或报告棋力提升。本文记录历史实验模块；当前 B190 提交版本及结果入口见[仓库首页](../README.md)。
 
 基于仓库提交 `a407698955bb2ea9931c1264b2d0b7d0f8db479f`。保留原始 `agents/student_agent.py`，也保留 `evaluation.py` 和 `symmetry.py`。统一的搜索接口调用 F 的评价工厂及 B 的坐标变换函数。
 
@@ -37,7 +37,7 @@ python -m search_experiments.self_test --output experiments/a_smoke
 
 第二条依次执行单元测试、1 个 D0 配置的双座严格完整对局、固定局面的深度 2/3 组件检查、S1–S4 在 E0/E1 下的检查、断点续跑检查及生成文件的官方沙箱验证。小样本对局用 0.012 秒候选预算、0.006 秒对手预算、最多深度 2；限时诊断用 0.03 秒。这些缩减条件只在显式 `--smoke` 下生效。
 
-仓库中的 `experiments/a_examples/` 为本次实际执行的小样本交付记录。`SELF_TEST_SUMMARY.json`、文本日志、原始记录与生成文件均可检查；所有结果均标记 `execution_tier=smoke`。如果再自测，请使用 `experiments/a_smoke` 等新目录，保留示例记录。
+当前 `experiments/a_examples/` 仅保留回归测试读取的 [`prepare/positions.json`](../experiments/a_examples/prepare/positions.json)，路径保持不变。完整的历史小样本交付记录（`SELF_TEST_SUMMARY.json`、文本日志、原始记录与生成文件）可在[整理前的固定提交](https://github.com/MichaelMaaaaa/comp-424-final-project/tree/4b75406529ac90de99ce1886f83036bd8e020ece/experiments/a_examples)中查看；这些结果均标记 `execution_tier=smoke`。如果再自测，请使用上述 `experiments/a_smoke` 等新目录，不覆盖保留的测试局面。
 
 ## F 正式运行的顺序
 
