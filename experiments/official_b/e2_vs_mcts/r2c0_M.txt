@@ -1,6 +1,0 @@
-Rules: allow_moves=True  win_length=4  max_plies=100
-Pairs: 1 (2 games)   configs: seeds 401176..401176
-experiments/official_ab/e2/student_agent.py : W   2  D   0  L   0  -> 100.0 %   as P1: 1/1   as P2: 1/1
-agents/mcts_agent.py                        : W   0  D   0  L   2  ->   0.0 %   as P1: 0/1   as P2: 0/1
-step time  experiments/official_ab/e2/student_agent.py: max 1.55 s  mean 1.55 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0
-step time  agents/mcts_agent.py                       : max 0.10 s  mean 0.04 s  soft-timeouts 0  illegal 0  exceptions 0  forfeits 0

@@ -1,4 +1,0 @@
-final agent, no book (a8cae64): W13 D7 L0  score 82.5%  mean plies 60.4
-final agent + full book: W12 D8 L0  score 80.0%  mean plies 58.7
-same opening and seat, no book -> full book: better 1, worse 2, same 17; sign test p = 1.000
-book used on 35 of 589 turns, in 20 of 20 games; by ply: {0: 10, 1: 10, 2: 10, 3: 5}
