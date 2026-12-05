@@ -53,4 +53,4 @@ Autoplay swaps seats within each pair. This example runs one pair; use more pair
 
 Complete `authors.yaml` with all three team members. Submit it and `student_agent.py` separately, without compression. Submit the report as `final_report.pdf`, following the teacher's five sections: Executive summary, Agent design, Quantitative analysis, Strengths and limitations, and Future improvements. Provide the repository link and the commit matching the submitted agent.
 
-The author file still contains placeholders, and the final report is not included. Before submitting, the full validator must print `RESULT: PASS` in the prescribed Python 3.11 environment. Course instructions are available in the [instructor repository](https://github.com/Amik-TJ/comp-424-final-project).
+Course instructions are available in the [instructor repository](https://github.com/Amik-TJ/comp-424-final-project).
